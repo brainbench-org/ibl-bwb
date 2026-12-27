@@ -43,6 +43,7 @@ The benchmark is built on the IBL Brain Wide Map, so please cite the dataset as 
    :hidden:
 
    Dataset <guides/dataset>
+   Dataset changelog <guides/changelog>
    Setup <guides/setup>
    Codebase <guides/overview>
    Pretraining <guides/pretraining>

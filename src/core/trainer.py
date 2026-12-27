@@ -13,6 +13,7 @@ from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from tqdm import tqdm
 
+from core.data import resolve_release
 from core.optim import DEFAULT_NO_WEIGHT_DECAY, param_groups
 from core.utils.checkpoint import save_ckpt
 from core.utils.distributed import cleanup_ddp, setup_ddp
@@ -300,6 +301,11 @@ class BaseTrainer:
         else:
             self.logger.warn("No items specified for checkpointing")
 
+    def _dataset_version(self) -> str:
+        """The dataset release trained on, to pass back as ``version`` or ``BWB_DATA_VERSION``."""
+        dataset = getattr(self, "train_dataset", None)
+        return getattr(dataset, "dataset_version", None) or resolve_release(None)
+
     @rank_zero_only
     def _save_checkpoint(self):
         if self.ckpt_dir is None:
@@ -315,6 +321,7 @@ class BaseTrainer:
             epoch=self.epoch,
             run_id=self.logger.run_id,
             cfg=self.cfg,
+            dataset_version=self._dataset_version(),
             **self.to_ckpt,
         )
 
@@ -331,6 +338,7 @@ class BaseTrainer:
             epoch=self.epoch,
             run_id=self.logger.run_id,
             cfg=self.cfg,
+            dataset_version=self._dataset_version(),
             **self.to_ckpt,
         )
 
@@ -345,6 +353,7 @@ class BaseTrainer:
             epoch=self.epoch,
             run_id=self.logger.run_id,
             cfg=self.cfg,
+            dataset_version=self._dataset_version(),
             **self.to_ckpt,
         )
 

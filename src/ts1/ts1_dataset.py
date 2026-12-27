@@ -29,6 +29,7 @@ class IBLBrainWideBenchTS1(VariableContextMixin, IBLBrainWideBench2026):
                             unless the user wants to use custom target preprocessing.
         context_length: Total sampled window size in seconds (preceding context plus the
                         fixed 1s target). Defaults to 1.0 (no extra context).
+        version: Dataset release to read, the latest by default.
     """
 
     SPLITS: tuple[Split | None, ...] = ("train", "val", "test")
@@ -44,6 +45,7 @@ class IBLBrainWideBenchTS1(VariableContextMixin, IBLBrainWideBench2026):
         transform: Any | None = None,
         normalize_behavior: bool = True,
         context_length: float = 1.0,
+        version: str | None = None,
     ):
         assert recording_id is not None and isinstance(recording_id, str), (
             "Only one recording_id is allowed at a time for TS1 eval"
@@ -58,6 +60,7 @@ class IBLBrainWideBenchTS1(VariableContextMixin, IBLBrainWideBench2026):
             regime="eval",
             contract="TS1",
             context_length=context_length,
+            version=version,
         )
         self.return_target = True
 

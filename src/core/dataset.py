@@ -2,24 +2,33 @@
 
 import dataclasses
 import logging
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
 from typing import Any, Literal, TypeAlias, get_args
 
+import h5py
 import numpy as np
 from torch_brain.data import Data, Interval
 from torch_brain.datasets import Dataset, DatasetIndex, SpikingDatasetMixin
 
 from core.data import (
+    ARCHIVE_BUCKET,
+    LATEST_RELEASE,
+    RELEASES,
     BuildUnitFiltering,
     UnitFiltering,
+    build_version,
     enforce_unit_filtering,
+    in_release,
     read_build_unit_filtering,
     read_recording_ids,
+    resolve_release,
 )
 from core.transforms.unit_mask import apply_unit_mask_
+from core.utils.exceptions import DatasetContractError
 
 Split: TypeAlias = Literal["train", "val", "test"]
 BenchmarkRegime: TypeAlias = Literal["pretrain", "eval"]
@@ -59,6 +68,8 @@ class IBLBrainWideBench2026(SpikingDatasetMixin, Dataset):
         contract: Name used in the contract error, defaults to the class name.
         context_length: Total sampled window size in seconds (context preceding the
                         target). Must be less than or equal to MAX_CONTEXT_LENGTH.
+        version: Dataset release to read, such as "0.1.0". None reads ``BWB_DATA_VERSION``
+                 when set, else the latest release.
     """
 
     spiking_dataset_mixin_uniquify_unit_ids = True
@@ -81,6 +92,7 @@ class IBLBrainWideBench2026(SpikingDatasetMixin, Dataset):
         require_unit_filtering: UnitFiltering | None = None,
         contract: str | None = None,
         context_length: float = 1.0,
+        version: str | None = None,
     ):
         assert regime in get_args(BenchmarkRegime), f"Unsupported regime: {regime}"
         if split not in self.SPLITS:
@@ -114,9 +126,18 @@ class IBLBrainWideBench2026(SpikingDatasetMixin, Dataset):
 
         self._regime = regime
 
+        # recordings rebuilt since this release are read from the archive, when it is there
+        self.release = resolve_release(version)
+        archived = {}
+        for rid in recording_ids:
+            build = build_version(rid, self.release)
+            path = Path(root) / "archive" / build / dirname / regime / f"{rid}.h5"
+            if build != build_version(rid, LATEST_RELEASE) and path.exists():
+                archived[rid] = path
+
         super().__init__(
             dataset_dir=self.dataset_dir,
-            recording_ids=recording_ids,
+            recording_ids=[rid for rid in recording_ids if rid not in archived],
             transform=transform,
             namespace_attributes=[
                 "session.id",
@@ -125,6 +146,10 @@ class IBLBrainWideBench2026(SpikingDatasetMixin, Dataset):
                 "probes.id",
             ],
         )
+
+        self._data_objects |= {r: Data.from_hdf5(h5py.File(p)) for r, p in archived.items()}
+        self._recording_ids = sorted(recording_ids)
+        self._check_release(explicit=bool(version or os.environ.get("BWB_DATA_VERSION")))
 
         self.split = split
         self.return_target = False
@@ -146,13 +171,47 @@ class IBLBrainWideBench2026(SpikingDatasetMixin, Dataset):
         return build
 
     @cached_property
-    def dataset_version(self) -> str:
-        """The data-build pipeline's ``derived_version``."""
-        versions = {
-            str(getattr(self.get_recording(rid).brainset, "derived_version", "unknown"))
-            for rid in self.recording_ids
+    def _build_stamps(self) -> dict[str, str]:
+        """The ``derived_version`` stamped in each recording's file."""
+        # not get_recording: its hook may need attributes a subclass sets after __init__
+        return {
+            rid: str(getattr(data.brainset, "derived_version", "unknown"))
+            for rid, data in self._data_objects.items()
         }
-        # validate that all versions are the same
+
+    def _check_release(self, explicit: bool) -> None:
+        """Compare the files on disk with the release: raise if it was asked for, else warn."""
+        wrong = [r for r, v in self._build_stamps.items() if not in_release(r, v, self.release)]
+        if not wrong:
+            return
+        if self.release == LATEST_RELEASE:
+            fix = "Run the download command of the dataset guide again to update them."
+        else:
+            builds = sorted({build_version(rid, self.release) for rid in wrong})
+            fix = (
+                "Download the archived files, for the build (all_units or selected_units) you use:"
+            )
+            fix += "".join(
+                f"\n  aws s3 sync {ARCHIVE_BUCKET}/{v}/<build>/ <data_root>/archive/{v}/ --no-sign-request"
+                for v in builds
+            )
+        msg = (
+            f"{len(wrong)} of {len(self.recording_ids)} {self.regime} recordings in "
+            f"{self.dataset_dir} are not the ones of dataset version {self.release}. {fix}"
+        )
+        if explicit:
+            raise DatasetContractError(msg)
+        logging.warning(msg)
+
+    @cached_property
+    def dataset_version(self) -> str:
+        """The release these files make up: the one asked for, or an older one if outdated."""
+        stamps = self._build_stamps
+        for release in reversed(RELEASES[: RELEASES.index(self.release) + 1]):
+            if all(in_release(rid, stamp, release) for rid, stamp in stamps.items()):
+                return release
+        # files that make up no release: keep the stamp, as long as there is only one
+        versions = set(stamps.values())
         assert len(versions) == 1, f"Versions are not the same: {versions}"
         return versions.pop()
 

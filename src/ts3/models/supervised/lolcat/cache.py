@@ -7,6 +7,7 @@ from torch_brain.data import Interval
 from torch_brain.datasets import DatasetIndex
 from tqdm import tqdm
 
+from core.data import resolve_release
 from core.features import compute_isi_histogram
 from core.utils.ray_map import imap_unordered
 from core.utils.shard_cache import ShardedCache
@@ -92,6 +93,7 @@ def _cache_params(n_bins, t_min, t_max, log_bins) -> dict:
         "t_min": float(t_min),
         "t_max": float(t_max),
         "log_bins": bool(log_bins),
+        "data_version": resolve_release(None),
     }
 
 

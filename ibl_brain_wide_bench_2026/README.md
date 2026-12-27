@@ -65,7 +65,7 @@ Signal names therefore repeat their modality (`wheel.wheel_speed`, not `wheel.sp
 | `--no-download-first` | bool flag | downloads enabled | Skip the up-front download step and use locally cached data. Useful when data is already present on disk and you want to run or re-run processing. The manifest item (eid + ONE handle) is still returned so `process()` can read from cache; anything missing is fetched lazily by ONE during processing, with the same retry budget as the download step. |
 | `--api-retries` | int | `3` | Number of attempts for each ONE API call or download before the session fails. Applies to both the up-front download step and the lazy fetches done during processing, so `--no-download-first` is still covered. |
 | `--unit-filter` | repeatable str | `[]` | Which unit quality filters to apply before saving spike data. Can be passed multiple times. Available options: `all`, `probe_qc`, `firing_rate`, `unit_qc`. Pass `all` for the full set required by TS2 and TS3, or none to keep all units. |
-| `--list-sessions` | str | `False` | Path to a file listing session EIDs to process (one per line). |
+| `--list-sessions` | str | `False` | Path to a file listing session EIDs to process (one per line). They must be in the pretrain or eval lists. |
 | `--small` | bool flag | `False` | Use small EID lists (`data/pretrain_eids_small.txt` / `data/eval_eids_small.txt`) instead of the full lists. Useful for quick end-to-end tests of the pipeline. |
 | `--example-frame` | bool flag | `False` | Extract and store an example frame (frame 1000) from the left camera as a grayscale array inside a `video` object. Disabled by default as it requires streaming the video. |
 
