@@ -107,4 +107,5 @@ The first public build: 452 sessions from the IBL Brain Wide Map, 423 for pretra
   probe QC on the eval sessions. TS2 and TS3 require it and refuse to run without it.
 
 What each file contains, and the split and normalization conventions behind it, is in
-[README.md](README.md) and the dataset guide.
+[README.md](https://github.com/brainbench-org/ibl-bwb/blob/main/ibl_brain_wide_bench_2026/README.md)
+and the dataset guide.
