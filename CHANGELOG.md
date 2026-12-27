@@ -24,3 +24,8 @@ Entries are dated, newest first, and say what they invalidate.
 ## Unreleased (0.1.0)
 
 Anything landing before the release goes here.
+
+- **Dataset `1.0.0`** is the default. Eval data, splits and metrics are unchanged, so
+  scores reported on `0.1.0` stay valid. Runs trained on `1.0.0` see corrected spike times and
+  regions in 33 pretrain sessions, and the TS3 probe is fitted on 41,799 pretrain units instead
+  of 41,834. Use `BWB_DATA_VERSION=0.1.0` to reproduce an earlier run.

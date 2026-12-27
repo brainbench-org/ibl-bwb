@@ -19,9 +19,13 @@ from ibl_bwb_eval.tasks import TS3Task, get_ts3_readout_spec
 logger = get_cli_logger()
 
 # Expected neurons after unit and probe-level QC. Per task: a finer atlas resolves fewer
-# units, so the sentinel cut at the end of the cascade removes a different number.
-_EXPECTED_MD_SIZE: dict[str, dict[str, int]] = {
-    "unit_cosmos": {"pretrain": 41_834, "eval": 3_222},
+# units, so the sentinel cut at the end of the cascade removes a different number. Per dataset
+# version: a refined probe alignment moves units in and out of the atlas regions.
+_EXPECTED_MD_SIZE: dict[str, dict[str, dict[str, int]]] = {
+    "unit_cosmos": {
+        "0.1.0": {"pretrain": 41_834, "eval": 3_222},
+        "1.0.0": {"pretrain": 41_799, "eval": 3_222},
+    },
 }
 
 
@@ -92,10 +96,11 @@ def get_md_from_dataset(data_root: Path, regime: BenchmarkRegime, task: TS3Task)
     ans = ans[ans.firing_rate > 1.0]
     ans = ans[~np.isin(ans.brain_region.values, ["void", "root"])]
 
-    exp_size = _EXPECTED_MD_SIZE[task][regime]
+    exp_size = _EXPECTED_MD_SIZE[task].get(ds.dataset_version, {}).get(regime)
     if len(ans) != exp_size:
         raise RuntimeError(
-            f"Number of candidate {task} {regime} units doesn't match expectation. "
+            f"Number of candidate {task} {regime} units doesn't match expectation for dataset "
+            f"version {ds.dataset_version}. "
             f"Expected: {exp_size}, Got: {len(ans)}"
         )
 

@@ -19,8 +19,8 @@ the ONE-api, ibllib, iblatlas, numpy and scipy versions.
 ## 1.0.0 (RELEASE_DATE)
 
 33 of the 423 pretrain sessions are rebuilt, in both `all_units` and `selected_units`, and the
-timing of 22 LFP recordings is corrected. The 29 eval sessions are unchanged, so scores stay
-comparable with `0.1.0`. The other 419 sessions keep their `0.1.0` files and label: the
+timing of 22 LFP recordings is corrected. The 29 eval sessions are unchanged, so models are
+scored on the same data as with `0.1.0`. Retraining on `1.0.0` can move a score. The other 419 sessions keep their `0.1.0` files and label: the
 loader knows which files make up each version.
 
 To load the previous files, see *Versions* in the dataset guide.
@@ -63,7 +63,9 @@ To load the previous files, see *Versions* in the dataset guide.
   | `caa5dddc-9290-4e27-9f5e-575ba3598614` | probe01 | up to 2 ms |
 
 - **Electrode positions**, 14 sessions. `0.1.0` missed the refined histology alignments IBL
-  released in 2026-Q3. Unit locations and brain regions change, REGION_SUMMARY.
+  released in 2026-Q3. Unit locations and brain regions change: 5,042 of the
+  14,042 units in these sessions get another Cosmos region. TS3 now has 41,799 pretrain units
+  instead of 41,834, and 217 of them have another label.
 
   | Session | Probe | Largest move |
   |---|---|---|
