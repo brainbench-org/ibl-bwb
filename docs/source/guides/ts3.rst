@@ -264,8 +264,8 @@ What is fixed
 .. warning::
 
    ``src/ts3/protocol.py`` holds the unit table every TS3 metric is computed against, and
-   ``_EXPECTED_MD_SIZE`` pins its size: 3,222 eval units and 41,834 pretrain units for
-   ``unit_cosmos``. ``ts3/eval.py`` is the only scoring path, fitting the probe on pretrain
+   ``_EXPECTED_MD_SIZE`` pins its size: 3,222 eval units and 41,799 pretrain units for
+   ``unit_cosmos`` (41,834 in dataset ``0.1.0``). ``ts3/eval.py`` is the only scoring path, fitting the probe on pretrain
    labels and scoring eval ones, and both regimes must come from the ``selected_units``
    build. None of that is yours to change. The extractor, the embeddings it writes and which
    probe scores them are.

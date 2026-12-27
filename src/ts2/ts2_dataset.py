@@ -26,6 +26,7 @@ class IBLBrainWideBenchTS2(VariableContextMixin, IBLBrainWideBench2026):
                     the input, for models that cannot take a corrupted one (AEs).
         context_length: Total sampled window size in seconds (preceding context plus the
                         fixed 1s target). Defaults to 1.0 (no extra context).
+        version: Dataset release to read, the latest by default.
     """
 
     BIN_SIZE = 0.02
@@ -44,6 +45,7 @@ class IBLBrainWideBenchTS2(VariableContextMixin, IBLBrainWideBench2026):
         mask_token: float = float("nan"),
         mask_input: bool = True,
         context_length: float = 1.0,
+        version: str | None = None,
     ):
         assert recording_id is not None and isinstance(recording_id, str)
 
@@ -67,6 +69,7 @@ class IBLBrainWideBenchTS2(VariableContextMixin, IBLBrainWideBench2026):
             require_unit_filtering="selected_units",
             contract="TS2",
             context_length=context_length,
+            version=version,
         )
 
         self.recording_id = recording_id

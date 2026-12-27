@@ -180,6 +180,7 @@ def _cache_params(dataset) -> str:
         f" alignment={sorted(qc.keep_qc_neural_alignment)}"
         f" firing_rate={qc.min_firing_rate} label={qc.min_label}"
         f" labels={sorted(_SPEC.label_names)}"
+        f" data={dataset.release}"
     )
 
 

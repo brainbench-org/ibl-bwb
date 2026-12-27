@@ -47,6 +47,7 @@ def stub_disk_io(monkeypatch):
 
     def fake_dataset_init(self, **kwargs):
         self._recording_ids = sorted(kwargs.get("recording_ids") or [])
+        self._data_objects = {}
 
     monkeypatch.setattr(TorchBrainDataset, "__init__", fake_dataset_init)
     monkeypatch.setattr("core.dataset.enforce_unit_filtering", lambda *a, **kw: None)

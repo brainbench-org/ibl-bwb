@@ -50,8 +50,11 @@ _PRETRAIN_QC = UnitQCPolicy(
     min_label=1.0,
 )
 
-# Pretrain units left after the cuts above, as a guard on a silent data change.
-_EXPECTED_UNITS: dict[str, int] = {"unit_cosmos": 41_834}
+# Pretrain units left after the cuts above in each dataset version, as a guard on a silent
+# data change.
+_EXPECTED_UNITS: dict[str, dict[str, int]] = {
+    "unit_cosmos": {"0.1.0": 41_834, "1.0.0": 41_799},
+}
 
 
 @ray.remote(num_cpus=1)
@@ -102,7 +105,7 @@ def _pretrain_unit_table(data_root: Path, task: TS3Task) -> pd.DataFrame:
         )
     md = pd.concat(frames).set_index("unit_id")
 
-    expected = _EXPECTED_UNITS[task]
+    expected = _EXPECTED_UNITS[task].get(ds.dataset_version)
     if len(md) != expected:
         raise RuntimeError(f"expected {expected} {task} pretrain units, got {len(md)}")
     return md

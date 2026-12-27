@@ -11,7 +11,7 @@
 
 import os
 
-os.environ["ONE_REVISION_LAST_BEFORE"] = "2026-09-03"
+os.environ["ONE_REVISION_LAST_BEFORE"] = "2026-12-22"
 
 import argparse
 import hashlib
@@ -97,7 +97,12 @@ def unit_filter_thresholds(filters: tuple[str, ...]) -> str:
 DEFAULT_API_RETRIES = 3
 parser = ArgumentParser()
 parser.add_argument("--reprocess", action="store_true")
-parser.add_argument("--list-sessions", type=str, default=False)
+parser.add_argument(
+    "--list-sessions",
+    type=str,
+    default=False,
+    help="Path to a file listing the EIDs to process, one per line. Default is all of them.",
+)
 parser.add_argument(
     "--download-first",
     action=argparse.BooleanOptionalAction,
@@ -214,6 +219,12 @@ class Pipeline(BrainsetPipeline):
             manifest_list.extend(get_manifest_from_file(fh, False))
 
         manifest = pd.DataFrame(manifest_list).set_index("id")
+
+        if args.list_sessions:
+            eids = Path(args.list_sessions).read_text().split()
+            if unknown := set(eids) - set(manifest.index):
+                raise ValueError(f"{sorted(unknown)} are not in the pretrain or eval lists")
+            manifest = manifest.loc[eids]
 
         # connect to the ONE sdk
         # do this once only, and copy the handle for all manifest items
@@ -333,7 +344,7 @@ class Pipeline(BrainsetPipeline):
             origin_version="0.0.1",
             # Public from 0.1.0 on, and bumped with CHANGELOG.md from there: the bucket
             # is regenerated under the same keys, so the label is all a downloader has.
-            derived_version="0.1.0",
+            derived_version="1.0.0",
             source="one-api",
             unit_filtering=filtering_label,
             unit_filters=",".join(unit_filters),

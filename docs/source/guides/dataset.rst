@@ -229,6 +229,35 @@ Whatever you narrow to, the destination has to end in the same
 is the layout the loader expects.
 
 
+.. _dataset_versions:
+
+Versions
+--------
+
+The download commands above always give the latest version, ``1.0.0``. Run them again to
+update an older download: only the files that changed are fetched. The loader warns when
+the files on disk are outdated. What changed, when, and in which sessions is in the
+:doc:`changelog <changelog>`.
+
+A new version rebuilds only the sessions it changes. The files it replaces stay available
+under ``s3://brain-wide-bench/archive/<version>/``. To load an older version, for example
+the one a model was trained on, download them into your data root:
+
+.. code-block:: bash
+
+   aws s3 sync s3://brain-wide-bench/archive/0.1.0/all_units/ \
+       ./data/all_units/archive/0.1.0/ --no-sign-request
+
+then pass ``version``, or set ``BWB_DATA_VERSION=0.1.0`` to apply it to every dataset of a run:
+
+.. code-block:: python
+
+   IBLBrainWideBench2026(root="./data/all_units", split="train", version="0.1.0")
+
+Checkpoints record the version they were trained on as ``dataset_version``. Those without
+that field were trained on ``0.1.0``.
+
+
 .. _dataset_lfp:
 
 LFP recordings
@@ -257,15 +286,12 @@ carry more than one probe. Each LFP version has its own prefix; use the latest:
      - 1.2.0
      - fine (alpha = 2.5), ~150x compression of the raw 2500 Hz band
      - 688
-     - 2026-11-18
-   * - ``v03/``
-     - < 1.0
-     - mild, ~270x compression, ~15 µV median RMSE
-     - 688
-     - 2026-09-05
+     - 2026-11-18, timing of 22 recordings corrected in ``1.0.0``
 
-The unversioned ``lfp/ibl_brain_wide_bench_2026/<pid>.h5`` keys were removed on 2026-11-23;
-the same files are under ``v03/``.
+The files of dataset version ``0.1.0`` are under
+``s3://brain-wide-bench/archive/0.1.0/lfp/ibl_brain_wide_bench_2026/``: the 22 ``v05/``
+recordings with their original timing, and the whole of ``v03/`` (lfpack < 1.0, mild tier,
+~270x compression, ~15 µV median RMSE, 2026-09-05).
 
 There is no ``<build>``/``<regime>`` split for LFP: it does not depend on unit
 filtering, and the same file serves both pretrain and eval. Coverage matches
