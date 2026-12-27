@@ -8,13 +8,13 @@ import pytest
 from torch_brain.data import ArrayDict, BrainsetDescription, Data, Interval
 
 from core.data import build_version, in_release, read_recording_ids, resolve_release
-from core.data.releases import _REBUILT
+from core.data.releases import _FILE_VERSIONS
 from core.dataset import IBLBrainWideBench2026
 from core.utils.exceptions import DatasetContractError
 
 DIRNAME = "ibl_brain_wide_bench_2026"
-REBUILT = sorted(_REBUILT["1.0.0"])[0]
-UNCHANGED = next(r for r in read_recording_ids("pretrain") if r not in _REBUILT["1.0.0"])
+REBUILT = next(r for r, v in _FILE_VERSIONS["1.0.0"].items() if v == "1.0.0")
+UNCHANGED = next(r for r, v in _FILE_VERSIONS["1.0.0"].items() if v == "0.1.0")
 
 
 def _write(folder, rid, stamp):
@@ -62,9 +62,14 @@ def root(tmp_path):
     return tmp_path
 
 
-def test_rebuilt_recordings_are_pretrain_only():
-    for rids in _REBUILT.values():
-        assert rids <= set(read_recording_ids("pretrain"))
+def test_every_release_lists_every_session():
+    for files in _FILE_VERSIONS.values():
+        assert sorted(files) == sorted(read_recording_ids("pretrain") + read_recording_ids("eval"))
+
+
+def test_eval_files_never_changed():
+    for files in _FILE_VERSIONS.values():
+        assert {files[rid] for rid in read_recording_ids("eval")} == {"0.1.0"}
 
 
 def test_latest_is_the_default(root):

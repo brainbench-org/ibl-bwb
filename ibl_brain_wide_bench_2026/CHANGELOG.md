@@ -93,12 +93,6 @@ To load the previous files, see *Versions* in the dataset guide.
 - LFP `v03` moved to the archive.
 - `ONE_REVISION_LAST_BEFORE` is `2026-12-22`.
 
-### Known issues
-
-- In 4 eval probes, IBL's electrode positions differ by up to 91 µm between two public files.
-  12 of the 3,222 units TS3 scores would get another Cosmos label with the more recent one.
-  The labels are kept as they are until this is resolved upstream.
-
 ## 0.1.0 (2026-09-20)
 
 The first public build: 452 sessions from the IBL Brain Wide Map, 423 for pretraining and

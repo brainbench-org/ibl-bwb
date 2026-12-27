@@ -152,7 +152,7 @@ exclude = ["tests*", "*.scripts", "*.scripts.*"]
 
 [tool.setuptools.package-data]
 ibl_bwb_eval = ["data/*.txt"]
-core = ["data/*.txt"]
+core = ["data/*.txt", "data/*.csv"]
 "*" = ["configs/**/*.yaml"]  # Hydra configs, for `python -m ts3.eval` and `trainer=`
 
 [tool.codespell]

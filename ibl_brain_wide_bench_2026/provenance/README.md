@@ -24,7 +24,7 @@ download any of them.
 
 ## The 1.0.0 build
 
-Same two passes, restricted to the 33 sessions of `src/core/data/rebuilt_1.0.0.txt` with
+Same two passes, restricted to the 33 sessions at `1.0.0` in `src/core/data/release_1.0.0.csv` with
 `--list-sessions`. The files they replace were first copied to
 `s3://brain-wide-bench/archive/0.1.0/<build>/ibl_brain_wide_bench_2026/pretrain/`.
 

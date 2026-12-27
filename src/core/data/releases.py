@@ -1,22 +1,29 @@
-"""Which build of each recording belongs to each release of the dataset.
+"""Which build of each session belongs to each release of the dataset.
 
-A release rebuilds only the recordings that changed, so the ``derived_version`` stamped in a
-file is the release that last rebuilt it, not the release it is read as. The bucket serves the
-latest build of every recording, and keeps the ones it replaced under ``archive/<version>/``.
+Every release has a table, ``release_<version>.csv``, listing all its sessions and the version of
+each file. A release rebuilds only the sessions that changed, so ``file_version``, which is also
+the ``derived_version`` stamped in the file, is the release that last rebuilt it. The bucket serves
+the latest files, and keeps the ones they replaced under ``archive/<version>/``.
 """
 
+import csv
 import os
 from pathlib import Path
 
 ARCHIVE_BUCKET = "s3://brain-wide-bench/archive"
-FIRST_RELEASE = "0.1.0"
 
-# the recordings each later release rebuilt, oldest release first
-_REBUILT: dict[str, frozenset[str]] = {
-    "1.0.0": frozenset(Path(__file__).with_name("rebuilt_1.0.0.txt").read_text().split()),
-}
-RELEASES: tuple[str, ...] = (FIRST_RELEASE, *_REBUILT)
+# oldest first
+RELEASES: tuple[str, ...] = ("0.1.0", "1.0.0")
 LATEST_RELEASE = RELEASES[-1]
+
+
+def _read_release(version: str) -> dict[str, str]:
+    """The file version of every session in one release."""
+    with Path(__file__).with_name(f"release_{version}.csv").open(newline="") as f:
+        return {row["session_id"]: row["file_version"] for row in csv.DictReader(f)}
+
+
+_FILE_VERSIONS: dict[str, dict[str, str]] = {v: _read_release(v) for v in RELEASES}
 
 
 def resolve_release(version: str | None) -> str:
@@ -29,8 +36,7 @@ def resolve_release(version: str | None) -> str:
 
 def build_version(recording_id: str, release: str) -> str:
     """The release that last rebuilt this recording, as of ``release``."""
-    upto = RELEASES[: RELEASES.index(release) + 1]
-    return next((v for v in reversed(upto) if recording_id in _REBUILT.get(v, ())), FIRST_RELEASE)
+    return _FILE_VERSIONS[release][recording_id]
 
 
 def in_release(recording_id: str, stamp: str, release: str) -> bool:
