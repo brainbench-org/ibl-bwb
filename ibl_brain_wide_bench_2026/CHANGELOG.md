@@ -16,7 +16,7 @@ the ONE-api, ibllib, iblatlas, numpy and scipy versions.
 
 `origin_version` is the upstream IBL Brain Wide Map release, `0.0.1`.
 
-## 1.0.0 (RELEASE_DATE)
+## 1.0.0 (2026-12-27)
 
 33 of the 423 pretrain sessions are rebuilt, in both `all_units` and `selected_units`, and the
 timing of 22 LFP recordings is corrected. The 29 eval sessions are unchanged, so models are
